@@ -115,14 +115,12 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
             <button
               type="button"
               onClick={() => patchSub(s.id, { lapCount: s.lapCount + 1 })}
-              title={s.lapCount === 0 ? '完了にする' : `${s.lapCount} 周目 — もう一周`}
+              title={s.lapCount === 0 ? '完了にする' : 'もう一周'}
               aria-label="周回を進める"
-              className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border px-1 text-[10px] tabular-nums text-white transition-colors ${
+              className={`h-5 w-5 shrink-0 rounded-full border transition-colors ${
                 s.lapCount > 0 ? `border-transparent ${th.bar}` : 'border-[#b5b5af] hover:border-ink-soft'
               }`}
-            >
-              {s.lapCount > 1 ? s.lapCount : ''}
-            </button>
+            />
             <input
               value={s.title}
               onChange={(e) => patchSub(s.id, { title: e.target.value })}
@@ -146,6 +144,11 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
                 <X size={12} strokeWidth={1.25} />
               </IconButton>
             </div>
+            {s.lapCount > 0 && (
+              <span className="w-8 shrink-0 text-right text-xs font-medium tabular-nums text-ink-soft" aria-label={`${s.lapCount}周`}>
+                {s.lapCount}周
+              </span>
+            )}
           </li>
         ))}
       </ul>

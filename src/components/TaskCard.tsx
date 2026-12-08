@@ -2,7 +2,7 @@ import { format, parseISO } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { ChevronDown, Repeat } from 'lucide-react';
 import type { ParentTask } from '../types';
-import { doneCount, maxLap, ratio, status } from '../lib/progress';
+import { doneCount, ratio, status } from '../lib/progress';
 import { themeOf } from '../lib/theme';
 
 /** タスク一覧・日付パネルで使うカード */
@@ -23,7 +23,6 @@ export default function TaskCard({
   const s = status(task);
   const th = themeOf(task.color);
   const total = task.subTasks.length;
-  const laps = maxLap(task);
 
   // 背景は進み具合に関係なく一定。進捗は下のバーだけで表す
   const surface = `border-l-2 ${th.line} bg-quiet hover:shadow-sm`;
@@ -59,7 +58,6 @@ export default function TaskCard({
             </div>
             <span className="text-[11px] tabular-nums text-ink-soft">
               {doneCount(task)} / {total}
-              {laps > 1 && <span className="ml-1.5 text-ink-mute">· 最大 {laps}周</span>}
             </span>
           </div>
         )}
