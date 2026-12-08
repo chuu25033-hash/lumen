@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #111827;
+  --color-ink-soft: #4A4A46;
+  --color-ink-mute: #5C5C57;
+  --color-paper: #F7F7F5;
+  --color-quiet: #EFEFEC;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-paper text-ink-soft antialiased;
+  font-family: ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+@keyframes drawer-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-drawer { animation: drawer-in 200ms ease-out; }
+.animate-fade { animation: fade-in 200ms ease-out; }
+
+/* スクロールバーを隠す（スクロール自体は可能） */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
