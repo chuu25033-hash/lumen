@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { format } from 'date-fns';
 import type { ParentTask } from './types';
 import {
   exportJson,
@@ -17,17 +16,13 @@ import ListView from './components/ListView';
 import SettingsView from './components/SettingsView';
 import DayPanel from './components/DayPanel';
 import TaskDetail from './components/TaskDetail';
-import NewTaskForm from './components/NewTaskForm';
 import Drawer from './components/Drawer';
 import Dock, { type View } from './components/Dock';
 
 type DrawerState =
   | { kind: 'day'; date: string }
   | { kind: 'task'; id: string }
-  | { kind: 'new'; date: string }
   | null;
-
-const todayKey = () => format(new Date(), 'yyyy-MM-dd');
 
 export default function App() {
   const [tasks, setTasks] = useState<ParentTask[]>(loadTasks);
@@ -99,8 +94,10 @@ export default function App() {
       {view === 'list' && (
         <ListView
           tasks={visible}
-          onOpen={(t) => setDrawer({ kind: 'task', id: t.id })}
-          onAdd={() => setDrawer({ kind: 'new', date: todayKey() })}
+          allTasks={tasks}
+          onCreate={(created) => setTasks((ts) => [...ts, ...created])}
+          onChange={updateTask}
+          onDelete={deleteTasks}
         />
       )}
       {view === 'settings' && (
@@ -124,12 +121,6 @@ export default function App() {
               onCreate={create}
               onOpen={(t) => setDrawer({ kind: 'task', id: t.id })}
             />
-          )}
-          {drawer.kind === 'new' && (
-            <>
-              <h2 className="mb-8 text-2xl font-light text-ink">新しい予定</h2>
-              <NewTaskForm defaultDate={drawer.date} showDate onCreate={create} onCancel={closeDrawer} />
-            </>
           )}
           {openTask && (
             <TaskDetail

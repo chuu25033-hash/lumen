@@ -10,7 +10,8 @@ import IconButton from './IconButton';
 interface Props {
   task: ParentTask;
   seriesCount: number;
-  onBack: () => void;
+  /** ドロワー表示時のみ。省略するとカード内に埋め込む表示（戻るボタンなし・見出し控えめ） */
+  onBack?: () => void;
   onChange: (task: ParentTask) => void;
   onDelete: (scope: 'one' | 'series') => void;
 }
@@ -53,22 +54,28 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
 
   const done = doneCount(task);
   const th = themeOf(task.color);
+  const inline = !onBack;
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-6 flex items-center gap-1.5 text-xs text-ink-mute hover:text-ink"
-      >
-        <ArrowLeft size={13} strokeWidth={1.25} />
-        日付へ戻る
-      </button>
+      {onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="mb-6 flex items-center gap-1.5 text-xs text-ink-mute hover:text-ink"
+        >
+          <ArrowLeft size={13} strokeWidth={1.25} />
+          日付へ戻る
+        </button>
+      )}
 
       <input
         value={task.title}
         onChange={(e) => onChange({ ...task, title: e.target.value })}
-        className="mb-3 w-full border-b border-transparent bg-transparent pb-1 text-xl font-light text-ink outline-none hover:border-line focus:border-ink-soft"
+        aria-label="タイトル"
+        className={`mb-3 w-full border-b border-transparent bg-transparent pb-1 text-ink outline-none hover:border-line focus:border-ink-soft ${
+          inline ? 'text-sm' : 'text-xl font-light'
+        }`}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -85,10 +92,10 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         value={task.memo ?? ''}
         onChange={(e) => onChange({ ...task, memo: e.target.value || undefined })}
         placeholder="メモ（任意）"
-        className="mb-10 w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-line focus:border-ink-soft"
+        className={`${inline ? 'mb-5' : 'mb-10'} w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-line focus:border-ink-soft`}
       />
 
-      {subs.length > 0 && (
+      {!inline && subs.length > 0 && (
         <div className="mb-4 flex items-center gap-3">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
             <div
@@ -143,7 +150,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         ))}
       </ul>
 
-      <form onSubmit={addSub} className="mb-16 flex items-center gap-3">
+      <form onSubmit={addSub} className={`${inline ? 'mb-6' : 'mb-16'} flex items-center gap-3`}>
         <Plus size={14} strokeWidth={1.25} className="ml-0.5 shrink-0 text-ink-mute" />
         <input
           value={draft}
