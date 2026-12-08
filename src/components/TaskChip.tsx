@@ -1,22 +1,14 @@
 import type { ParentTask } from '../types';
-import { ratio, status } from '../lib/progress';
+import { ratio } from '../lib/progress';
 import { themeOf } from '../lib/theme';
 
 /**
- * カレンダーのセル内に置く小さな予定表示。背景全体をテーマカラーで塗り、
- * 未着手（ごく淡い）→ 進行中（少し濃い＋進捗バー）→ 完了（濃い色・白文字・影）と進むほど鮮やかになる。
+ * カレンダーのセル内に置く小さな予定表示。
+ * 背景は進み具合に関係なく淡いテーマカラーのまま。下端の進捗バーだけが伸びていく。
  */
 export default function TaskChip({ task, onClick }: { task: ParentTask; onClick: () => void }) {
-  const s = status(task);
   const th = themeOf(task.color);
-  const base =
-    'relative block w-full overflow-hidden rounded border px-1.5 py-[2px] text-left text-[11px] leading-snug transition-shadow';
-  const cls =
-    s === 'done'
-      ? `${base} ${th.chipDone} font-medium shadow-sm`
-      : s === 'doing'
-        ? `${base} ${th.chipDoing} font-medium hover:shadow-sm`
-        : `${base} ${th.chipTodo} hover:shadow-sm`;
+  const hasSubs = task.subTasks.length > 0;
 
   return (
     <button
@@ -25,13 +17,16 @@ export default function TaskChip({ task, onClick }: { task: ParentTask; onClick:
         e.stopPropagation();
         onClick();
       }}
-      className={cls}
+      className={`relative block w-full overflow-hidden rounded border px-1.5 pb-[4px] pt-[2px] text-left text-[11px] leading-snug transition-shadow hover:shadow-sm ${th.chip}`}
       title={task.title}
     >
       <span className="block truncate">{task.title}</span>
-      {s === 'doing' && (
-        <span className="absolute inset-x-0 bottom-0 h-[2px] bg-black/10">
-          <span className={`block h-full ${th.chipBar}`} style={{ width: `${ratio(task) * 100}%` }} />
+      {hasSubs && (
+        <span className="absolute inset-x-0 bottom-0 h-[2px] bg-black/5">
+          <span
+            className={`block h-full transition-[width] duration-500 ${th.bar}`}
+            style={{ width: `${ratio(task) * 100}%` }}
+          />
         </span>
       )}
     </button>

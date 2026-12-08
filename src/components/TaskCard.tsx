@@ -25,13 +25,9 @@ export default function TaskCard({
   const total = task.subTasks.length;
   const laps = maxLap(task);
 
-  const surface =
-    s === 'done'
-      ? `border-l-4 ${th.edge} bg-white shadow-sm`
-      : s === 'doing'
-        ? `${th.soft} hover:shadow-sm`
-        : `border-l-2 ${th.line} bg-quiet hover:shadow-sm`;
-  const titleCls = s === 'done' ? 'font-medium text-ink' : s === 'doing' ? `font-medium ${th.text}` : 'text-ink-mute';
+  // 背景は進み具合に関係なく一定。進捗は下のバーだけで表す
+  const surface = `border-l-2 ${th.line} bg-quiet hover:shadow-sm`;
+  const titleCls = s === 'todo' ? 'text-ink-mute' : 'font-medium text-ink';
 
   const expandable = expanded !== undefined;
 
@@ -59,7 +55,7 @@ export default function TaskCard({
         {total > 0 && (
           <div className="mt-2 flex items-center gap-3">
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
-              <div className={`h-full rounded-full ${th.bar}`} style={{ width: `${ratio(task) * 100}%` }} />
+              <div className={`h-full rounded-full transition-[width] duration-500 ${th.bar}`} style={{ width: `${ratio(task) * 100}%` }} />
             </div>
             <span className="text-[11px] tabular-nums text-ink-soft">
               {doneCount(task)} / {total}
