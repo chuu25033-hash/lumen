@@ -2,9 +2,8 @@ import { format, parseISO } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { Repeat } from 'lucide-react';
 import type { ParentTask } from '../types';
-import { ACCENT, doneCount, maxLap, ratio, status } from '../lib/progress';
-
-const CATEGORY_LABEL = { exam: '試験', assignment: '課題' } as const;
+import { doneCount, maxLap, ratio, status } from '../lib/progress';
+import { themeOf } from '../lib/theme';
 
 /** タスク一覧・日付パネルで使うカード */
 export default function TaskCard({
@@ -17,22 +16,23 @@ export default function TaskCard({
   showDate?: boolean;
 }) {
   const s = status(task);
-  const accent = ACCENT[task.category];
+  const th = themeOf(task.color);
   const total = task.subTasks.length;
   const laps = maxLap(task);
 
   const surface =
     s === 'done'
-      ? 'border-l-[3px] bg-white shadow-[0_1px_3px_rgba(17,24,39,0.08),0_4px_12px_rgba(17,24,39,0.06)]'
-      : 'bg-quiet hover:shadow-sm';
-  const titleColor = s === 'done' ? '#111827' : s === 'doing' ? accent : '#5C5C57';
+      ? `border-l-4 ${th.edge} bg-white shadow-sm`
+      : s === 'doing'
+        ? `${th.soft} hover:shadow-sm`
+        : `border-l-2 ${th.line} bg-quiet hover:shadow-sm`;
+  const titleCls = s === 'done' ? 'font-medium text-ink' : s === 'doing' ? `font-medium ${th.text}` : 'text-ink-mute';
 
   return (
     <button
       type="button"
       onClick={onClick}
       className={`flex w-full items-center gap-4 rounded-lg px-4 py-3 text-left transition-shadow ${surface}`}
-      style={s === 'done' ? { borderLeftColor: accent } : undefined}
     >
       {showDate && (
         <div className="w-11 shrink-0 text-center leading-tight text-ink-soft">
@@ -42,17 +42,15 @@ export default function TaskCard({
       )}
       <div className="min-w-0 flex-1">
         <div className="mb-0.5 flex items-center gap-2 text-[10px] tracking-wider text-ink-mute">
-          {CATEGORY_LABEL[task.category]}
+          {th.label}
           {task.seriesId && <Repeat size={10} strokeWidth={1.5} aria-label="毎週" />}
         </div>
-        <div className={`truncate text-sm ${s === 'todo' ? '' : 'font-medium'}`} style={{ color: titleColor }}>
-          {task.title}
-        </div>
+        <div className={`truncate text-sm ${titleCls}`}>{task.title}</div>
         {task.memo && <div className="mt-0.5 truncate text-xs text-ink-mute">{task.memo}</div>}
         {total > 0 && (
           <div className="mt-2 flex items-center gap-3">
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
-              <div className="h-full rounded-full" style={{ width: `${ratio(task) * 100}%`, backgroundColor: accent }} />
+              <div className={`h-full rounded-full ${th.bar}`} style={{ width: `${ratio(task) * 100}%` }} />
             </div>
             <span className="text-[11px] tabular-nums text-ink-soft">
               {doneCount(task)} / {total}

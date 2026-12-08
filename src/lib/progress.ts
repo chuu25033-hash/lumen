@@ -1,4 +1,4 @@
-import type { ParentTask, TaskCategory } from '../types';
+import type { ParentTask } from '../types';
 
 export type Status = 'todo' | 'doing' | 'done';
 
@@ -15,9 +15,3 @@ export const status = (t: ParentTask): Status => {
 };
 
 export const isComplete = (t: ParentTask) => status(t) === 'done';
-
-/** カテゴリのアクセント色（進行中の文字・完了の左ボーダー・進捗バーに使用） */
-export const ACCENT: Record<TaskCategory, string> = {
-  exam: '#1E3A5F',
-  assignment: '#1B4332',
-};

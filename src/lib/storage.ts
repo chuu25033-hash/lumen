@@ -1,12 +1,45 @@
 import type { ParentTask } from '../types';
+import { DEFAULT_COLOR, isThemeColor } from './theme';
 
 const KEY = 'lumen.tasks.v1';
 
+/**
+ * 古い形式（category を持ち color を持たない）や欠けたデータを現在の形に揃える。
+ * color がなければ 'blue'。不要になった category は取り除く。
+ */
+function normalize(raw: unknown): ParentTask | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof o.id !== 'string' || typeof o.title !== 'string') return null;
+  if (typeof o.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.date)) return null;
+  const subTasks = Array.isArray(o.subTasks)
+    ? o.subTasks
+        .filter((s): s is Record<string, unknown> => !!s && typeof s === 'object' && typeof (s as { id?: unknown }).id === 'string')
+        .map((s, i) => ({
+          id: s.id as string,
+          title: typeof s.title === 'string' ? s.title : '',
+          lapCount: typeof s.lapCount === 'number' && s.lapCount >= 0 ? Math.floor(s.lapCount) : 0,
+          order: typeof s.order === 'number' ? s.order : i,
+        }))
+    : [];
+  return {
+    id: o.id,
+    seriesId: typeof o.seriesId === 'string' ? o.seriesId : undefined,
+    title: o.title,
+    date: o.date,
+    color: isThemeColor(o.color) ? o.color : DEFAULT_COLOR,
+    memo: typeof o.memo === 'string' && o.memo ? o.memo : undefined,
+    subTasks,
+    createdAt: typeof o.createdAt === 'string' ? o.createdAt : new Date().toISOString(),
+  };
+}
+
+const normalizeAll = (data: unknown): ParentTask[] =>
+  Array.isArray(data) ? data.map(normalize).filter((t): t is ParentTask => t !== null) : [];
+
 export function loadTasks(): ParentTask[] {
   try {
-    const raw = localStorage.getItem(KEY);
-    const data = raw ? JSON.parse(raw) : [];
-    return Array.isArray(data) ? data : [];
+    return normalizeAll(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -26,25 +59,13 @@ export function exportJson(tasks: ParentTask[]) {
   URL.revokeObjectURL(url);
 }
 
-function isTask(t: unknown): t is ParentTask {
-  if (!t || typeof t !== 'object') return false;
-  const o = t as Record<string, unknown>;
-  return (
-    typeof o.id === 'string' &&
-    typeof o.title === 'string' &&
-    typeof o.date === 'string' &&
-    /^\d{4}-\d{2}-\d{2}$/.test(o.date) &&
-    (o.category === 'exam' || o.category === 'assignment') &&
-    Array.isArray(o.subTasks)
-  );
-}
-
 export async function importJson(file: File): Promise<ParentTask[]> {
-  const data = JSON.parse(await file.text());
-  if (!Array.isArray(data) || !data.every(isTask)) {
+  const data: unknown = JSON.parse(await file.text());
+  const tasks = normalizeAll(data);
+  if (!Array.isArray(data) || tasks.length !== data.length) {
     throw new Error('形式が正しくありません');
   }
-  return data;
+  return tasks;
 }
 
 export interface Settings {

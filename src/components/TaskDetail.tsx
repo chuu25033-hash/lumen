@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { ArrowLeft, ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react';
 import type { ParentTask, SubTask } from '../types';
 import { uid } from '../lib/id';
-import { ACCENT, doneCount } from '../lib/progress';
-import CategoryToggle from './CategoryToggle';
+import { doneCount } from '../lib/progress';
+import { themeOf } from '../lib/theme';
+import ColorPicker from './ColorPicker';
 import IconButton from './IconButton';
 
 interface Props {
@@ -51,7 +52,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
   };
 
   const done = doneCount(task);
-  const accent = ACCENT[task.category];
+  const th = themeOf(task.color);
 
   return (
     <div>
@@ -67,7 +68,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
       <input
         value={task.title}
         onChange={(e) => onChange({ ...task, title: e.target.value })}
-        className="mb-3 w-full border-b border-transparent bg-transparent pb-1 text-xl font-light text-ink outline-none hover:border-[#dcdcd6] focus:border-ink-soft"
+        className="mb-3 w-full border-b border-transparent bg-transparent pb-1 text-xl font-light text-ink outline-none hover:border-line focus:border-ink-soft"
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -77,22 +78,22 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
           onChange={(e) => e.target.value && onChange({ ...task, date: e.target.value })}
           className="bg-transparent text-xs text-ink-soft outline-none"
         />
-        <CategoryToggle value={task.category} onChange={(category) => onChange({ ...task, category })} />
+        <ColorPicker value={task.color} onChange={(color) => onChange({ ...task, color })} />
       </div>
 
       <input
         value={task.memo ?? ''}
         onChange={(e) => onChange({ ...task, memo: e.target.value || undefined })}
         placeholder="メモ（任意）"
-        className="mb-10 w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-[#dcdcd6] focus:border-ink-soft"
+        className="mb-10 w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-line focus:border-ink-soft"
       />
 
       {subs.length > 0 && (
         <div className="mb-4 flex items-center gap-3">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-black/10">
             <div
-              className="h-full rounded-full transition-[width] duration-500"
-              style={{ width: `${(done / subs.length) * 100}%`, backgroundColor: accent }}
+              className={`h-full rounded-full transition-[width] duration-500 ${th.bar}`}
+              style={{ width: `${(done / subs.length) * 100}%` }}
             />
           </div>
           <span className="text-xs tabular-nums text-ink-soft">
@@ -110,9 +111,8 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
               title={s.lapCount === 0 ? '完了にする' : `${s.lapCount} 周目 — もう一周`}
               aria-label="周回を進める"
               className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border px-1 text-[10px] tabular-nums text-white transition-colors ${
-                s.lapCount > 0 ? '' : 'border-[#b5b5af] hover:border-ink-soft'
+                s.lapCount > 0 ? `border-transparent ${th.bar}` : 'border-[#b5b5af] hover:border-ink-soft'
               }`}
-              style={s.lapCount > 0 ? { backgroundColor: accent, borderColor: accent } : undefined}
             >
               {s.lapCount > 1 ? s.lapCount : ''}
             </button>

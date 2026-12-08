@@ -4,14 +4,23 @@
   --color-ink: #111827;
   --color-ink-soft: #4A4A46;
   --color-ink-mute: #5C5C57;
-  --color-paper: #F7F7F5;
-  --color-quiet: #EFEFEC;
+  /* 背景テーマで切り替わる3色（既定値 = 生成り） */
+  --color-paper: #F2EFE9; /* アプリ全体背景 */
+  --color-line: #E2DED5;  /* カレンダーの枠線・区切り線 */
+  --color-quiet: #E7E3DA; /* 未着手カード背景 */
 }
+
+/* 背景テーマ（src/lib/bgTheme.ts と値を揃える） */
+:root[data-bg='warm-paper'] { --color-paper: #F2EFE9; --color-line: #E2DED5; --color-quiet: #E7E3DA; }
+:root[data-bg='cool-mist']  { --color-paper: #ECEFF2; --color-line: #DCE1E7; --color-quiet: #E1E6EC; }
+:root[data-bg='soft-sage']  { --color-paper: #ECF1EC; --color-line: #DCE4DC; --color-quiet: #E1E8E1; }
+:root[data-bg='warm-sand']  { --color-paper: #EBE3D7; --color-line: #DCD2C4; --color-quiet: #E0D6C8; }
 
 html, body, #root { height: 100%; }
 body {
   @apply bg-paper text-ink-soft antialiased;
   font-family: ui-sans-serif, system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  transition: background-color 300ms ease;
 }
 
 @keyframes drawer-in { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }

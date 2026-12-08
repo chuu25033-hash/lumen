@@ -1,4 +1,4 @@
-export type TaskCategory = 'exam' | 'assignment';
+export type ThemeColor = 'rose' | 'blue' | 'violet' | 'emerald' | 'amber' | 'cyan';
 
 export interface SubTask {
   id: string;
@@ -12,7 +12,7 @@ export interface ParentTask {
   seriesId?: string;
   title: string;
   date: string;
-  category: TaskCategory;
+  color: ThemeColor;
   memo?: string;
   subTasks: SubTask[];
   createdAt: string;

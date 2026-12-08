@@ -11,6 +11,7 @@ import {
   type Settings,
 } from './lib/storage';
 import { isComplete } from './lib/progress';
+import { applyBgTheme, loadBgTheme, type BgTheme } from './lib/bgTheme';
 import CalendarView from './components/CalendarView';
 import ListView from './components/ListView';
 import SettingsView from './components/SettingsView';
@@ -31,12 +32,14 @@ const todayKey = () => format(new Date(), 'yyyy-MM-dd');
 export default function App() {
   const [tasks, setTasks] = useState<ParentTask[]>(loadTasks);
   const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [bgTheme, setBgTheme] = useState<BgTheme>(loadBgTheme);
   const [view, setView] = useState<View>('calendar');
   const [month, setMonth] = useState(() => new Date());
   const [drawer, setDrawer] = useState<DrawerState>(null);
 
   useEffect(() => saveTasks(tasks), [tasks]);
   useEffect(() => saveSettings(settings), [settings]);
+  useEffect(() => applyBgTheme(bgTheme), [bgTheme]);
 
   const visible = useMemo(
     () => (settings.showCompleted ? tasks : tasks.filter((t) => !isComplete(t))),
@@ -104,6 +107,8 @@ export default function App() {
         <SettingsView
           settings={settings}
           onSettingsChange={setSettings}
+          bgTheme={bgTheme}
+          onBgThemeChange={setBgTheme}
           onExport={() => exportJson(tasks)}
           onImport={onImport}
         />

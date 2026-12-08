@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { addWeeks, format, parseISO } from 'date-fns';
-import type { ParentTask, TaskCategory } from '../types';
+import type { ParentTask, ThemeColor } from '../types';
 import { uid } from '../lib/id';
-import CategoryToggle from './CategoryToggle';
+import ColorPicker from './ColorPicker';
+import { DEFAULT_COLOR } from '../lib/theme';
 
 interface Props {
   defaultDate: string;
@@ -14,7 +15,7 @@ interface Props {
 export default function NewTaskForm({ defaultDate, showDate = false, onCreate, onCancel }: Props) {
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(defaultDate);
-  const [category, setCategory] = useState<TaskCategory>('exam');
+  const [color, setColor] = useState<ThemeColor>(DEFAULT_COLOR);
   const [repeat, setRepeat] = useState(false);
   const [weeks, setWeeks] = useState(15);
 
@@ -32,7 +33,7 @@ export default function NewTaskForm({ defaultDate, showDate = false, onCreate, o
         seriesId,
         title: name,
         date: format(addWeeks(base, i), 'yyyy-MM-dd'),
-        category,
+        color,
         subTasks: [],
         createdAt: now,
       })),
@@ -65,7 +66,7 @@ export default function NewTaskForm({ defaultDate, showDate = false, onCreate, o
         </div>
       )}
       <div>
-        <CategoryToggle value={category} onChange={setCategory} />
+        <ColorPicker value={color} onChange={setColor} />
       </div>
       <label className="flex items-center gap-2 text-xs text-ink-soft">
         <input
