@@ -20,8 +20,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
   const [draft, setDraft] = useState('');
   const subs = [...task.subTasks].sort((a, b) => a.order - b.order);
 
-  const setSubs = (next: SubTask[]) =>
-    onChange({ ...task, subTasks: next.map((s, i) => ({ ...s, order: i })) });
+  const setSubs = (next: SubTask[]) => onChange({ ...task, subTasks: next.map((s, i) => ({ ...s, order: i })) });
 
   const patchSub = (id: string, patch: Partial<SubTask>) =>
     setSubs(subs.map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -69,16 +68,17 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         </button>
       )}
 
-      <input
-        value={task.title}
-        onChange={(e) => onChange({ ...task, title: e.target.value })}
-        aria-label="タイトル"
-        className={`mb-3 w-full border-b border-transparent bg-transparent pb-1 text-ink outline-none hover:border-line focus:border-ink-soft ${
-          inline ? 'text-sm' : 'text-xl font-light'
-        }`}
-      />
+      {/* カード埋め込み時はタイトル・メモをカードの見出し側で編集する */}
+      {!inline && (
+        <input
+          value={task.title}
+          onChange={(e) => onChange({ ...task, title: e.target.value })}
+          aria-label="タイトル"
+          className={`mb-3 w-full border-b border-transparent bg-transparent pb-1 text-ink outline-none hover:border-line focus:border-ink-soft text-xl font-light`}
+        />
+      )}
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className={`${inline ? 'mb-5' : 'mb-4'} flex flex-wrap items-center gap-x-6 gap-y-2`}>
         <input
           type="date"
           value={task.date}
@@ -88,12 +88,14 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         <ColorPicker value={task.color} onChange={(color) => onChange({ ...task, color })} />
       </div>
 
-      <input
-        value={task.memo ?? ''}
-        onChange={(e) => onChange({ ...task, memo: e.target.value || undefined })}
-        placeholder="メモ（任意）"
-        className={`${inline ? 'mb-5' : 'mb-10'} w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-line focus:border-ink-soft`}
-      />
+      {!inline && (
+        <input
+          value={task.memo ?? ''}
+          onChange={(e) => onChange({ ...task, memo: e.target.value || undefined })}
+          placeholder="メモ（任意）"
+          className={`mb-10 w-full border-b border-transparent bg-transparent py-1 text-sm text-ink-soft outline-none placeholder:text-[#a3a39d] hover:border-line focus:border-ink-soft`}
+        />
+      )}
 
       {!inline && subs.length > 0 && (
         <div className="mb-4 flex items-center gap-3">
@@ -130,7 +132,11 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
             />
             <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
               {s.lapCount > 0 && (
-                <IconButton label="周回を戻す" onClick={() => patchSub(s.id, { lapCount: s.lapCount - 1 })} className="p-0.5">
+                <IconButton
+                  label="周回を戻す"
+                  onClick={() => patchSub(s.id, { lapCount: s.lapCount - 1 })}
+                  className="p-0.5"
+                >
                   <Minus size={12} strokeWidth={1.25} />
                 </IconButton>
               )}
@@ -145,7 +151,10 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
               </IconButton>
             </div>
             {s.lapCount > 0 && (
-              <span className="w-8 shrink-0 text-right text-xs font-medium tabular-nums text-ink-soft" aria-label={`${s.lapCount}周`}>
+              <span
+                className="w-8 shrink-0 text-right text-xs font-medium tabular-nums text-ink-soft"
+                aria-label={`${s.lapCount}周`}
+              >
                 {s.lapCount}周
               </span>
             )}

@@ -32,7 +32,7 @@ export default function ListView({ tasks, allTasks, onCreate, onChange, onDelete
     const expanded = expandedId === t.id;
     return (
       <li key={t.id}>
-        <TaskCard task={t} expanded={expanded} onClick={() => setExpandedId(expanded ? null : t.id)}>
+        <TaskCard task={t} expanded={expanded} onChange={onChange} onClick={() => setExpandedId(expanded ? null : t.id)}>
           <TaskDetail
             task={t}
             seriesCount={series.length}
