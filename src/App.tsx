@@ -17,6 +17,7 @@ import SettingsView from './components/SettingsView';
 import DayPanel from './components/DayPanel';
 import TaskDetail from './components/TaskDetail';
 import Drawer from './components/Drawer';
+import { useDialog } from './components/Dialog';
 import Dock, { type View } from './components/Dock';
 
 type DrawerState =
@@ -31,6 +32,7 @@ export default function App() {
   const [view, setView] = useState<View>('calendar');
   const [month, setMonth] = useState(() => new Date());
   const [drawer, setDrawer] = useState<DrawerState>(null);
+  const ask = useDialog();
 
   useEffect(() => saveTasks(tasks), [tasks]);
   useEffect(() => saveSettings(settings), [settings]);
@@ -68,12 +70,20 @@ export default function App() {
   const onImport = async (file: File) => {
     try {
       const data = await importJson(file);
-      if (confirm(`${data.length} 件の予定を読み込みます。現在のデータは置き換えられます。`)) {
+      const ok = await ask({
+        title: `${data.length} 件の予定を読み込みますか？`,
+        message: '現在のデータはすべて置き換えられます。',
+        actions: [{ label: '読み込む', value: 'ok', danger: true }],
+      });
+      if (ok) {
         setTasks(data);
         setDrawer(null);
       }
     } catch {
-      alert('読み込めませんでした。Lumen で書き出した JSON を選んでください。');
+      await ask({
+        title: '読み込めませんでした',
+        message: 'Lumen で書き出した JSON ファイルを選んでください。',
+      });
     }
   };
 

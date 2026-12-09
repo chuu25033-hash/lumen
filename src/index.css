@@ -31,3 +31,6 @@ body {
 /* スクロールバーを隠す（スクロール自体は可能） */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+
+@keyframes dialog-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.animate-dialog { animation: dialog-in 180ms ease-out; }

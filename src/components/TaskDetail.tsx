@@ -6,6 +6,7 @@ import { doneCount } from '../lib/progress';
 import { themeOf } from '../lib/theme';
 import ColorPicker from './ColorPicker';
 import IconButton from './IconButton';
+import { useDialog } from './Dialog';
 
 interface Props {
   task: ParentTask;
@@ -18,6 +19,7 @@ interface Props {
 
 export default function TaskDetail({ task, seriesCount, onBack, onChange, onDelete }: Props) {
   const [draft, setDraft] = useState('');
+  const ask = useDialog();
   const subs = [...task.subTasks].sort((a, b) => a.order - b.order);
 
   const setSubs = (next: SubTask[]) => onChange({ ...task, subTasks: next.map((s, i) => ({ ...s, order: i })) });
@@ -41,14 +43,25 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
     setDraft('');
   };
 
-  const remove = () => {
-    if (seriesCount > 1) {
-      const all = confirm(
-        `この節目は毎週の繰り返し（${seriesCount} 件）の一部です。\nOK: すべて削除 / キャンセル: 次の確認へ`,
-      );
-      if (all) return onDelete('series');
-    }
-    if (confirm(`「${task.title}」（${task.date}）を削除しますか？`)) onDelete('one');
+  const remove = async () => {
+    const name = task.title.trim() || '無題の予定';
+    const scope = await ask<'one' | 'series'>(
+      seriesCount > 1
+        ? {
+            title: `「${name}」を削除しますか？`,
+            message: `毎週の繰り返し（${seriesCount} 件）の一部です。`,
+            actions: [
+              { label: 'この日だけ削除', value: 'one', danger: true },
+              { label: `${seriesCount} 件すべて削除`, value: 'series', danger: true },
+            ],
+          }
+        : {
+            title: `「${name}」を削除しますか？`,
+            message: `${task.date} の予定と子タスクがすべて消えます。`,
+            actions: [{ label: '削除する', value: 'one', danger: true }],
+          },
+    );
+    if (scope) onDelete(scope);
   };
 
   const done = doneCount(task);
