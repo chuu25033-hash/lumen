@@ -47,7 +47,7 @@ export interface ParentTask {
 }
 ```
 
-- 子タスクのテンプレート（`src/lib/templates.ts` の `SubTaskTemplate { id, name, titles }`）は localStorage のキー `lumen.templates.v1` に別保存する。予定を開いた画面の「子タスクをテンプレートに登録」で名前を付けて保存し、「テンプレートから追加」で子タスクを末尾にまとめて追加（周回数は 0）。削除は設定画面から。
+- 子タスクのテンプレート（`src/lib/templates.ts` の `SubTaskTemplate { id, name, titles }`）は localStorage のキー `lumen.templates.v1` に別保存する。予定を開いた画面の「子タスクをテンプレートに登録」で名前を付けて保存し、「テンプレートから追加」で子タスクを末尾にまとめて追加（周回数は 0）。削除は設定画面から。JSON は `{ tasks, templates }` 形式で書き出し、読み込みは旧形式（予定の配列のみ。テンプレートは現状維持）も受け付ける。
 - 旧仕様の `category: 'exam' | 'assignment'` は廃止。localStorage・JSONインポートの読み込み時に `src/lib/storage.ts` の `normalize()` で現在の形に揃える（`color` 欠落 → `'blue'`、`category` は破棄）。
 
 ---

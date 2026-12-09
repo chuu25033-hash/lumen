@@ -10,24 +10,31 @@ export interface SubTaskTemplate {
 
 const KEY = 'lumen.templates.v1';
 
+/** 欠けたデータを取り除き、現在の形に揃える（localStorage と JSON 読み込みの両方で使う） */
+export function normalizeTemplates(data: unknown): SubTaskTemplate[] {
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((o) =>
+    o && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.titles)
+      ? [{ id: o.id, name: o.name, titles: o.titles.filter((t: unknown): t is string => typeof t === 'string') }]
+      : [],
+  );
+}
+
 function load(): SubTaskTemplate[] {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    if (!Array.isArray(data)) return [];
-    return data.flatMap((o) =>
-      o && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.titles)
-        ? [{ id: o.id, name: o.name, titles: o.titles.filter((t: unknown): t is string => typeof t === 'string') }]
-        : [],
-    );
+    return normalizeTemplates(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
   } catch {
     return [];
   }
 }
 
+/** いまのテンプレート一覧（書き出し用） */
+export const getTemplates = () => templates;
+
 let templates = load();
 const listeners = new Set<() => void>();
 
-function set(next: SubTaskTemplate[]) {
+export function setTemplates(next: SubTaskTemplate[]) {
   templates = next;
   localStorage.setItem(KEY, JSON.stringify(next));
   listeners.forEach((l) => l());
@@ -44,9 +51,9 @@ export function useTemplates(): SubTaskTemplate[] {
 }
 
 export function addTemplate(name: string, titles: string[]) {
-  set([...templates, { id: uid(), name, titles }]);
+  setTemplates([...templates, { id: uid(), name, titles }]);
 }
 
 export function removeTemplate(id: string) {
-  set(templates.filter((t) => t.id !== id));
+  setTemplates(templates.filter((t) => t.id !== id));
 }

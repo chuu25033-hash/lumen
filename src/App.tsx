@@ -10,6 +10,7 @@ import {
   type Settings,
 } from './lib/storage';
 import { isComplete } from './lib/progress';
+import { getTemplates, setTemplates } from './lib/templates';
 import { applyBgTheme, loadBgTheme, type BgTheme } from './lib/bgTheme';
 import CalendarView from './components/CalendarView';
 import ListView from './components/ListView';
@@ -75,12 +76,17 @@ export default function App() {
     try {
       const data = await importJson(file);
       const ok = await ask({
-        title: `${data.length} 件の予定を読み込みますか？`,
-        message: '現在のデータはすべて置き換えられます。',
+        title: data.templates
+          ? `${data.tasks.length} 件の予定と ${data.templates.length} 件のテンプレートを読み込みますか？`
+          : `${data.tasks.length} 件の予定を読み込みますか？`,
+        message: data.templates
+          ? '現在の予定とテンプレートはすべて置き換えられます。'
+          : '現在の予定はすべて置き換えられます（テンプレートはそのまま残ります）。',
         actions: [{ label: '読み込む', value: 'ok', danger: true }],
       });
       if (ok) {
-        setTasks(data);
+        setTasks(data.tasks);
+        if (data.templates) setTemplates(data.templates);
         setDrawer(null);
       }
     } catch {
@@ -126,7 +132,7 @@ export default function App() {
           onSettingsChange={setSettings}
           bgTheme={bgTheme}
           onBgThemeChange={setBgTheme}
-          onExport={() => exportJson(tasks)}
+          onExport={() => exportJson(tasks, getTemplates())}
           onImport={onImport}
         />
       )}

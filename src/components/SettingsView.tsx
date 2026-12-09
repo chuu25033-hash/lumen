@@ -116,7 +116,7 @@ export default function SettingsView({ settings, onSettingsChange, bgTheme, onBg
 
       <Section title="バックアップ">
         <p className="mb-5 text-xs leading-relaxed text-ink-mute">
-          データはこのブラウザの中にだけ保存されています。ときどき書き出しておくと安心です。読み込むと現在のデータは置き換えられます。
+          データはこのブラウザの中にだけ保存されています。ときどき書き出しておくと安心です。予定とテンプレートの両方が書き出され、読み込むと現在のデータは置き換えられます。
         </p>
         <div className="flex flex-wrap gap-3">
           <button

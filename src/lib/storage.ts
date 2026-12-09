@@ -1,5 +1,6 @@
 import type { ParentTask } from '../types';
 import { DEFAULT_COLOR, isThemeColor } from './theme';
+import { normalizeTemplates, type SubTaskTemplate } from './templates';
 
 const KEY = 'lumen.tasks.v1';
 
@@ -49,8 +50,15 @@ export function saveTasks(tasks: ParentTask[]) {
   localStorage.setItem(KEY, JSON.stringify(tasks));
 }
 
-export function exportJson(tasks: ParentTask[]) {
-  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+/** 書き出し形式は { tasks, templates }。古い形式（予定の配列だけ）も読み込める */
+export interface Backup {
+  tasks: ParentTask[];
+  /** 古い形式のファイルには含まれない。その場合は今のテンプレートを残す */
+  templates?: SubTaskTemplate[];
+}
+
+export function exportJson(tasks: ParentTask[], templates: SubTaskTemplate[]) {
+  const blob = new Blob([JSON.stringify({ tasks, templates }, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -59,13 +67,16 @@ export function exportJson(tasks: ParentTask[]) {
   URL.revokeObjectURL(url);
 }
 
-export async function importJson(file: File): Promise<ParentTask[]> {
+export async function importJson(file: File): Promise<Backup> {
   const data: unknown = JSON.parse(await file.text());
-  const tasks = normalizeAll(data);
-  if (!Array.isArray(data) || tasks.length !== data.length) {
+  const isNew = !!data && typeof data === 'object' && !Array.isArray(data);
+  const rawTasks = isNew ? (data as { tasks?: unknown }).tasks : data;
+  const tasks = normalizeAll(rawTasks);
+  if (!Array.isArray(rawTasks) || tasks.length !== rawTasks.length) {
     throw new Error('形式が正しくありません');
   }
-  return tasks;
+  const rawTemplates = isNew ? (data as { templates?: unknown }).templates : undefined;
+  return { tasks, templates: Array.isArray(rawTemplates) ? normalizeTemplates(rawTemplates) : undefined };
 }
 
 export interface Settings {
