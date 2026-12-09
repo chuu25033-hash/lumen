@@ -15,3 +15,10 @@ createRoot(document.getElementById('root')!).render(
     </DialogProvider>
   </StrictMode>,
 );
+
+// ホーム画面に追加したときにオフラインでも開けるようにする（本番ビルドのみ）
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  });
+}
