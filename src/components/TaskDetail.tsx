@@ -209,9 +209,18 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="小さく分けて書く（Enter で追加）"
-          className="flex-1 bg-transparent py-1 text-sm text-ink outline-none placeholder:text-[#a3a39d]"
+          placeholder="小さく分けて書く"
+          className="min-w-0 flex-1 bg-transparent py-1 text-sm text-ink outline-none placeholder:text-[#a3a39d]"
         />
+        {/* Enter でも追加できる。ボタンを押しても入力欄から外れないよう mousedown の既定動作を止める */}
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          onMouseDown={(e) => e.preventDefault()}
+          className="shrink-0 rounded-full bg-quiet px-3 py-1 text-xs text-ink hover:brightness-95 disabled:opacity-40"
+        >
+          追加
+        </button>
       </form>
 
       <div className={inline ? 'mb-6' : 'mb-16'}>
