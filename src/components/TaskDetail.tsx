@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronDown, ChevronUp, Minus, Plus, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Plus, X } from 'lucide-react';
 import type { ParentTask, SubTask } from '../types';
 import { uid } from '../lib/id';
 import { doneCount } from '../lib/progress';
@@ -168,15 +168,6 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
               }`}
             />
             <div className="flex transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
-              {s.lapCount > 0 && (
-                <IconButton
-                  label="周回を戻す"
-                  onClick={() => patchSub(s.id, { lapCount: s.lapCount - 1 })}
-                  className="p-0.5 pointer-coarse:p-1.5"
-                >
-                  <Minus size={12} strokeWidth={1.25} />
-                </IconButton>
-              )}
               <IconButton label="上へ" onClick={() => move(i, -1)} className="p-0.5 pointer-coarse:p-1.5">
                 <ChevronUp size={12} strokeWidth={1.25} />
               </IconButton>
@@ -187,14 +178,28 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
                 <X size={12} strokeWidth={1.25} />
               </IconButton>
             </div>
-            {s.lapCount > 0 && (
-              <span
-                className="w-8 shrink-0 text-right text-xs font-medium tabular-nums text-ink-soft"
-                aria-label={`${s.lapCount}周`}
+            {/* 周回の操作は常に文字で見せる（丸のタップと同じ「+1」と、1つ戻す「戻す」） */}
+            <div className="flex shrink-0 items-center gap-2.5 text-[11px]">
+              {s.lapCount > 0 && (
+                <span className="text-xs font-medium tabular-nums text-ink-soft">{s.lapCount}周</span>
+              )}
+              <button
+                type="button"
+                onClick={() => patchSub(s.id, { lapCount: s.lapCount + 1 })}
+                className="py-1 text-ink-mute underline-offset-4 hover:text-ink hover:underline"
               >
-                {s.lapCount}周
-              </span>
-            )}
+                {s.lapCount === 0 ? '完了' : '+1周'}
+              </button>
+              {s.lapCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => patchSub(s.id, { lapCount: s.lapCount - 1 })}
+                  className="py-1 text-ink-mute underline-offset-4 hover:text-ink hover:underline"
+                >
+                  戻す
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
