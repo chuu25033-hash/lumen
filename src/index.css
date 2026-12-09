@@ -28,6 +28,12 @@ body {
 .animate-drawer { animation: drawer-in 200ms ease-out; }
 .animate-fade { animation: fade-in 200ms ease-out; }
 
+/* カレンダーの月送り。移動した向きから少しだけ滑り込む */
+@keyframes month-next { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes month-prev { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.animate-month-next { animation: month-next 220ms ease-out; }
+.animate-month-prev { animation: month-prev 220ms ease-out; }
+
 /* スクロールバーを隠す（スクロール自体は可能） */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }

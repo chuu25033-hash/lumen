@@ -10,6 +10,7 @@ import {
   startOfWeek,
   subMonths,
 } from 'date-fns';
+import { useRef } from 'react';
 import { ja } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ParentTask } from '../types';
@@ -32,8 +33,35 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
     end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }),
   });
 
+  // 横スワイプで前後の月へ。縦方向の動きが大きいときは無視する
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY };
+    swiped.current = false;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped.current = true;
+    onMonthChange(dx < 0 ? addMonths(month, 1) : subMonths(month, 1));
+  };
+
+  // 月が変わった向きを覚えておき、グリッドを少しだけその方向から滑り込ませる
+  const last = useRef({ month, dir: 0 });
+  if (!isSameMonth(last.current.month, month)) {
+    last.current = { month, dir: month > last.current.month ? 1 : -1 };
+  }
+  const dir = last.current.dir;
+
   return (
-    <section className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
+    <section className="overflow-x-clip max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
       <header className="mb-6 flex sm:mb-8 items-center justify-between">
         <h1 className="text-2xl font-light text-ink">{format(month, 'yyyy年 M月', { locale: ja })}</h1>
         <div className="flex items-center gap-1">
@@ -58,7 +86,21 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
           <div key={w}>{w}</div>
         ))}
       </div>
-      <div className="grid grid-cols-7 border-t border-line max-sm:min-h-0 max-sm:flex-1 max-sm:auto-rows-fr">
+      <div
+        key={format(month, 'yyyy-MM')}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        onClickCapture={(e) => {
+          // スワイプ直後のタップ扱いで日付パネルが開かないようにする
+          if (swiped.current) {
+            swiped.current = false;
+            e.stopPropagation();
+          }
+        }}
+        className={`grid grid-cols-7 border-t border-line max-sm:min-h-0 max-sm:flex-1 max-sm:auto-rows-fr ${
+          dir > 0 ? 'animate-month-next' : dir < 0 ? 'animate-month-prev' : ''
+        }`}
+      >
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd');
           const list = byDate.get(key) ?? [];
