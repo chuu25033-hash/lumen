@@ -43,3 +43,8 @@ body {
 
 /* タップ時の青いハイライトを消す */
 * { -webkit-tap-highlight-color: transparent; }
+
+/* スマホのカレンダー画面はページ全体を固定し、引っ張りスクロール（バウンス）も止める */
+@media (max-width: 639px) {
+  html.calendar-lock, html.calendar-lock body { overflow: hidden; overscroll-behavior: none; }
+}

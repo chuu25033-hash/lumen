@@ -33,7 +33,7 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
   });
 
   return (
-    <section>
+    <section className="max-sm:flex max-sm:min-h-0 max-sm:flex-1 max-sm:flex-col">
       <header className="mb-6 flex sm:mb-8 items-center justify-between">
         <h1 className="text-2xl font-light text-ink">{format(month, 'yyyy年 M月', { locale: ja })}</h1>
         <div className="flex items-center gap-1">
@@ -58,7 +58,7 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
           <div key={w}>{w}</div>
         ))}
       </div>
-      <div className="grid grid-cols-7 border-t border-line">
+      <div className="grid grid-cols-7 border-t border-line max-sm:min-h-0 max-sm:flex-1 max-sm:auto-rows-fr">
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd');
           const list = byDate.get(key) ?? [];
@@ -70,7 +70,7 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
               tabIndex={0}
               onClick={() => onSelectDate(key)}
               onKeyDown={(e) => e.key === 'Enter' && onSelectDate(key)}
-              className={`min-h-16 min-w-0 cursor-pointer border-b border-line px-1 pb-2 pt-1.5 sm:min-h-24 outline-none transition-colors hover:bg-white/40 focus-visible:bg-white/40 md:min-h-28 md:px-1.5`}
+              className={`min-h-16 min-w-0 cursor-pointer max-sm:min-h-0 max-sm:overflow-hidden border-b border-line px-1 pb-2 pt-1.5 sm:min-h-24 outline-none transition-colors hover:bg-white/40 focus-visible:bg-white/40 md:min-h-28 md:px-1.5`}
             >
               <div className={inMonth ? '' : 'opacity-45'}>
               <div className="mb-1.5 flex justify-end">

@@ -37,6 +37,10 @@ export default function App() {
   useEffect(() => saveTasks(tasks), [tasks]);
   useEffect(() => saveSettings(settings), [settings]);
   useEffect(() => applyBgTheme(bgTheme), [bgTheme]);
+  // スマホのカレンダー画面ではページをスクロールさせない（index.css の .calendar-lock）
+  useEffect(() => {
+    document.documentElement.classList.toggle('calendar-lock', view === 'calendar');
+  }, [view]);
 
   const visible = useMemo(
     () => (settings.showCompleted ? tasks : tasks.filter((t) => !isComplete(t))),
@@ -90,7 +94,13 @@ export default function App() {
   const openTask = drawer?.kind === 'task' ? tasks.find((t) => t.id === drawer.id) : undefined;
 
   return (
-    <div className="mx-auto min-h-full max-w-5xl px-4 pb-[max(5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 sm:pt-8 md:px-10">
+    <div
+      className={`mx-auto min-h-full max-w-5xl px-4 pb-[max(5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 sm:pt-8 md:px-10 ${
+        view === 'calendar'
+          ? 'max-sm:flex max-sm:h-dvh max-sm:flex-col max-sm:overflow-hidden max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]'
+          : ''
+      }`}
+    >
       <Dock view={view} onChange={setView} />
       {view === 'calendar' && (
         <CalendarView
