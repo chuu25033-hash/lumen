@@ -4,6 +4,7 @@ import type { ParentTask, SubTask } from '../types';
 import { uid } from '../lib/id';
 import { doneCount } from '../lib/progress';
 import { themeOf } from '../lib/theme';
+import { addTemplate, useTemplates } from '../lib/templates';
 import ColorPicker from './ColorPicker';
 import IconButton from './IconButton';
 import { useDialog } from './Dialog';
@@ -19,6 +20,10 @@ interface Props {
 
 export default function TaskDetail({ task, seriesCount, onBack, onChange, onDelete }: Props) {
   const [draft, setDraft] = useState('');
+  // テンプレート操作の小さな入力欄（'apply' = テンプレートから追加 / 'save' = 名前を付けて登録）
+  const [tplMode, setTplMode] = useState<'apply' | 'save' | null>(null);
+  const [tplName, setTplName] = useState('');
+  const templates = useTemplates();
   const ask = useDialog();
   const subs = [...task.subTasks].sort((a, b) => a.order - b.order);
 
@@ -41,6 +46,25 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
     if (!title) return;
     setSubs([...subs, { id: uid(), title, lapCount: 0, order: subs.length }]);
     setDraft('');
+  };
+
+  const applyTemplate = (titles: string[]) => {
+    setSubs([...subs, ...titles.map((title, i) => ({ id: uid(), title, lapCount: 0, order: subs.length + i }))]);
+    setTplMode(null);
+  };
+
+  const saveTemplate = (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = tplName.trim();
+    const titles = subs.map((s) => s.title.trim()).filter(Boolean);
+    if (!name || !titles.length) return;
+    addTemplate(name, titles);
+    setTplMode(null);
+  };
+
+  const toggleTpl = (mode: 'apply' | 'save') => {
+    if (mode === 'save') setTplName(task.title.trim());
+    setTplMode((m) => (m === mode ? null : mode));
   };
 
   const remove = async () => {
@@ -175,7 +199,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
         ))}
       </ul>
 
-      <form onSubmit={addSub} className={`${inline ? 'mb-6' : 'mb-16'} flex items-center gap-3`}>
+      <form onSubmit={addSub} className="mb-4 flex items-center gap-3">
         <Plus size={14} strokeWidth={1.25} className="ml-0.5 shrink-0 text-ink-mute" />
         <input
           value={draft}
@@ -184,6 +208,64 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
           className="flex-1 bg-transparent py-1 text-sm text-ink outline-none placeholder:text-[#a3a39d]"
         />
       </form>
+
+      <div className={inline ? 'mb-6' : 'mb-16'}>
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+          {templates.length > 0 && (
+            <button
+              type="button"
+              onClick={() => toggleTpl('apply')}
+              aria-expanded={tplMode === 'apply'}
+              className={`py-1 text-[11px] hover:text-ink ${tplMode === 'apply' ? 'text-ink' : 'text-ink-mute'}`}
+            >
+              テンプレートから追加
+            </button>
+          )}
+          {subs.some((s) => s.title.trim()) && (
+            <button
+              type="button"
+              onClick={() => toggleTpl('save')}
+              aria-expanded={tplMode === 'save'}
+              className={`py-1 text-[11px] hover:text-ink ${tplMode === 'save' ? 'text-ink' : 'text-ink-mute'}`}
+            >
+              子タスクをテンプレートに登録
+            </button>
+          )}
+        </div>
+
+        {tplMode === 'apply' && (
+          <ul className="mt-2 space-y-0.5">
+            {templates.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => applyTemplate(t.titles)}
+                  className="flex w-full items-baseline gap-3 rounded-sm px-2 py-1.5 text-left hover:bg-white/40"
+                >
+                  <span className="text-sm text-ink">{t.name}</span>
+                  <span className="text-[11px] tabular-nums text-ink-mute">{t.titles.length} 件</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {tplMode === 'save' && (
+          <form onSubmit={saveTemplate} className="mt-2 flex items-center gap-3">
+            <input
+              value={tplName}
+              onChange={(e) => setTplName(e.target.value)}
+              placeholder="テンプレートの名前"
+              aria-label="テンプレートの名前"
+              autoFocus
+              className="min-w-0 flex-1 border-b border-line bg-transparent py-1 text-sm text-ink outline-none placeholder:text-[#a3a39d] focus:border-ink-soft"
+            />
+            <button type="submit" disabled={!tplName.trim()} className="py-1 text-xs text-ink-soft hover:text-ink disabled:opacity-40">
+              登録
+            </button>
+          </form>
+        )}
+      </div>
 
       <button type="button" onClick={remove} className="text-[11px] text-ink-mute hover:text-ink">
         この節目を削除

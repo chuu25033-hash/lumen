@@ -1,7 +1,10 @@
 import { useRef } from 'react';
-import { Download, Upload } from 'lucide-react';
+import { Download, Upload, X } from 'lucide-react';
 import type { Settings } from '../lib/storage';
 import { BG_THEMES, type BgTheme } from '../lib/bgTheme';
+import { removeTemplate, useTemplates } from '../lib/templates';
+import { useDialog } from './Dialog';
+import IconButton from './IconButton';
 
 interface Props {
   settings: Settings;
@@ -23,6 +26,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function SettingsView({ settings, onSettingsChange, bgTheme, onBgThemeChange, onExport, onImport }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const templates = useTemplates();
+  const ask = useDialog();
+
+  const deleteTemplate = async (id: string, name: string) => {
+    const ok = await ask({
+      title: `テンプレート「${name}」を削除しますか？`,
+      message: 'すでに予定に追加した子タスクはそのまま残ります。',
+      actions: [{ label: '削除する', value: 'ok', danger: true }],
+    });
+    if (ok) removeTemplate(id);
+  };
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -78,6 +92,28 @@ export default function SettingsView({ settings, onSettingsChange, bgTheme, onBg
         </label>
       </Section>
 
+      <Section title="子タスクのテンプレート">
+        {templates.length === 0 ? (
+          <p className="text-xs leading-relaxed text-ink-mute">
+            予定を開き、子タスクの下にある「子タスクをテンプレートに登録」から作れます。
+          </p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {templates.map((t) => (
+              <li key={t.id} className="flex items-center gap-4 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <span className="block text-sm text-ink">{t.name}</span>
+                  <span className="block truncate text-xs text-ink-mute">{t.titles.join(' / ')}</span>
+                </div>
+                <IconButton label={`${t.name} を削除`} onClick={() => deleteTemplate(t.id, t.name)}>
+                  <X size={14} strokeWidth={1.25} />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Section>
+
       <Section title="バックアップ">
         <p className="mb-5 text-xs leading-relaxed text-ink-mute">
           データはこのブラウザの中にだけ保存されています。ときどき書き出しておくと安心です。読み込むと現在のデータは置き換えられます。
@@ -118,6 +154,7 @@ export default function SettingsView({ settings, onSettingsChange, bgTheme, onBg
           {[
             ['予定を置く', 'カレンダーの日付をタップ（クリック）するか、「タスク」の「新しい予定を追加」から。毎週ある課題は「毎週繰り返す」でまとめて作れます。'],
             ['小さく分ける', '予定を開き、下の入力欄に子タスクを書いて Enter。入力欄はそのまま残るので、続けて次々に書けます。'],
+            ['テンプレート', '同じ子タスクを何度も使うときは、予定を開いて「子タスクをテンプレートに登録」で名前を付けて保存。別の予定では「テンプレートから追加」でまとめて入ります。'],
             ['周回を数える', '子タスク左の丸をタップすると完了。もう一度押すたびに周回数が増え、子タスクの右側に「2周」のように表示されます。「−」で戻せます（パソコンでは行にカーソルを乗せると表示）。'],
             ['色を選ぶ', '予定ごとに6色から選べます（国語・人文／数学／英語／理科／社会／情報）。作成時と、予定を開いた画面のどちらでも変えられます。'],
             ['進み具合を見る', '背景の色は変わらず、下端の進捗バーだけが伸びていきます。スマホのカレンダーでは予定が細い帯で表示され、日付をタップすると一覧が開きます。'],
