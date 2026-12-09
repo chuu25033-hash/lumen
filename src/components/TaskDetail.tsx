@@ -132,7 +132,7 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
               onClick={() => patchSub(s.id, { lapCount: s.lapCount + 1 })}
               title={s.lapCount === 0 ? '完了にする' : 'もう一周'}
               aria-label="周回を進める"
-              className={`h-5 w-5 shrink-0 rounded-full border transition-colors ${
+              className={`relative h-5 w-5 shrink-0 rounded-full border transition-colors after:absolute after:-inset-2.5 after:content-[''] ${
                 s.lapCount > 0 ? `border-transparent ${th.bar}` : 'border-[#b5b5af] hover:border-ink-soft'
               }`}
             />
@@ -143,23 +143,23 @@ export default function TaskDetail({ task, seriesCount, onBack, onChange, onDele
                 s.lapCount > 0 ? 'text-ink-mute' : 'text-ink'
               }`}
             />
-            <div className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+            <div className="flex transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100">
               {s.lapCount > 0 && (
                 <IconButton
                   label="周回を戻す"
                   onClick={() => patchSub(s.id, { lapCount: s.lapCount - 1 })}
-                  className="p-0.5"
+                  className="p-0.5 pointer-coarse:p-1.5"
                 >
                   <Minus size={12} strokeWidth={1.25} />
                 </IconButton>
               )}
-              <IconButton label="上へ" onClick={() => move(i, -1)} className="p-0.5">
+              <IconButton label="上へ" onClick={() => move(i, -1)} className="p-0.5 pointer-coarse:p-1.5">
                 <ChevronUp size={12} strokeWidth={1.25} />
               </IconButton>
-              <IconButton label="下へ" onClick={() => move(i, 1)} className="p-0.5">
+              <IconButton label="下へ" onClick={() => move(i, 1)} className="p-0.5 pointer-coarse:p-1.5">
                 <ChevronDown size={12} strokeWidth={1.25} />
               </IconButton>
-              <IconButton label="削除" onClick={() => setSubs(subs.filter((x) => x.id !== s.id))} className="p-0.5">
+              <IconButton label="削除" onClick={() => setSubs(subs.filter((x) => x.id !== s.id))} className="p-0.5 pointer-coarse:p-1.5">
                 <X size={12} strokeWidth={1.25} />
               </IconButton>
             </div>

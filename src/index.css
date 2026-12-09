@@ -34,3 +34,12 @@ body {
 
 @keyframes dialog-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
 .animate-dialog { animation: dialog-in 180ms ease-out; }
+
+/* スマホ（iOS Safari）は 16px 未満の入力欄にフォーカスすると画面を拡大してしまうため、タッチ端末では 16px にそろえる。
+   @layer の外に書いて Tailwind の text-xs / text-sm より優先させる。大きな見出し入力（text-xl）はそのまま */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not(.text-xl), textarea, select { font-size: 16px; }
+}
+
+/* タップ時の青いハイライトを消す */
+* { -webkit-tap-highlight-color: transparent; }

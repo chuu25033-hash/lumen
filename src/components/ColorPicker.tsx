@@ -23,7 +23,7 @@ export default function ColorPicker({ value, onChange }: { value: ThemeColor; on
               onMouseEnter={() => setHover(c)}
               onFocus={() => setHover(c)}
               onBlur={() => setHover(null)}
-              className={`h-4 w-4 rounded-full outline-none transition-transform hover:scale-110 ${THEME[c].dot} ${
+              className={`relative h-4 w-4 rounded-full outline-none transition-transform after:absolute after:-inset-1.5 after:content-[''] hover:scale-110 pointer-coarse:h-5 pointer-coarse:w-5 ${THEME[c].dot} ${
                 selected ? `ring-2 ring-offset-2 ring-offset-paper ${THEME[c].ring}` : ''
               }`}
             />

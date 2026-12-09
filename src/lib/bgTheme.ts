@@ -25,5 +25,8 @@ export function loadBgTheme(): BgTheme {
 /** <html data-bg="..."> を切り替え、選択を保存する */
 export function applyBgTheme(theme: BgTheme) {
   document.documentElement.dataset.bg = theme;
+  // スマホのブラウザのアドレスバー色も背景に合わせる
+  const paper = BG_THEMES.find((t) => t.id === theme)?.paper;
+  if (paper) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper);
   localStorage.setItem(BG_THEME_KEY, theme);
 }

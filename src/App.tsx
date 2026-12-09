@@ -90,7 +90,7 @@ export default function App() {
   const openTask = drawer?.kind === 'task' ? tasks.find((t) => t.id === drawer.id) : undefined;
 
   return (
-    <div className="mx-auto min-h-full max-w-5xl px-5 pb-20 pt-8 md:px-10">
+    <div className="mx-auto min-h-full max-w-5xl px-4 pb-[max(5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 sm:pt-8 md:px-10">
       <Dock view={view} onChange={setView} />
       {view === 'calendar' && (
         <CalendarView

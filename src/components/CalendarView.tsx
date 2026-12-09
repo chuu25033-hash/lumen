@@ -34,7 +34,7 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
 
   return (
     <section>
-      <header className="mb-8 flex items-center justify-between">
+      <header className="mb-6 flex sm:mb-8 items-center justify-between">
         <h1 className="text-2xl font-light text-ink">{format(month, 'yyyy年 M月', { locale: ja })}</h1>
         <div className="flex items-center gap-1">
           <IconButton label="前の月" onClick={() => onMonthChange(subMonths(month, 1))}>
@@ -70,7 +70,7 @@ export default function CalendarView({ month, onMonthChange, byDate, onSelectDat
               tabIndex={0}
               onClick={() => onSelectDate(key)}
               onKeyDown={(e) => e.key === 'Enter' && onSelectDate(key)}
-              className={`min-h-24 min-w-0 cursor-pointer border-b border-line px-1 pb-2 pt-1.5 outline-none transition-colors hover:bg-white/40 focus-visible:bg-white/40 md:min-h-28 md:px-1.5`}
+              className={`min-h-16 min-w-0 cursor-pointer border-b border-line px-1 pb-2 pt-1.5 sm:min-h-24 outline-none transition-colors hover:bg-white/40 focus-visible:bg-white/40 md:min-h-28 md:px-1.5`}
             >
               <div className={inMonth ? '' : 'opacity-45'}>
               <div className="mb-1.5 flex justify-end">

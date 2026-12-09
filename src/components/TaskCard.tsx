@@ -102,7 +102,7 @@ export default function TaskCard({
       {editing ? (
         // 開いている間: 見出しのタイトル・メモは入力欄。入力欄以外をクリックすると閉じる
         <div
-          className="flex w-full cursor-pointer items-center gap-4 px-4 py-3"
+          className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-3 sm:gap-4 sm:px-4"
           onClick={(e) => {
             if (!(e.target as HTMLElement).closest('input')) onClick();
           }}
@@ -113,7 +113,7 @@ export default function TaskCard({
             type="button"
             aria-expanded
             aria-label="閉じる"
-            className="-m-1 p-1"
+            className="-m-2 p-2"
             onClick={(e) => {
               e.stopPropagation();
               onClick();
@@ -127,7 +127,7 @@ export default function TaskCard({
           type="button"
           onClick={onClick}
           aria-expanded={expandable ? expanded : undefined}
-          className="flex w-full items-center gap-4 px-4 py-3 text-left"
+          className="flex w-full items-center gap-3 px-3.5 py-3 text-left sm:gap-4 sm:px-4"
         >
           {dateBlock}
           {body}
@@ -141,7 +141,7 @@ export default function TaskCard({
           style={{ gridTemplateRows: expanded ? '1fr' : '0fr' }}
         >
           <div className="min-h-0 overflow-hidden" inert={!expanded}>
-            <div className="mx-4 border-t border-black/10 pb-4 pt-4">{children}</div>
+            <div className="mx-3.5 border-t sm:mx-4 border-black/10 pb-4 pt-4">{children}</div>
           </div>
         </div>
       )}

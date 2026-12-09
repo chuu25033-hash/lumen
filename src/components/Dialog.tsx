@@ -106,7 +106,7 @@ function DialogView({ opts, onClose }: { opts: DialogOptions; onClose: (v: strin
               type="button"
               onClick={() => onClose(null)}
               ref={primaryRef}
-              className="py-1 text-xs text-ink-mute outline-none hover:text-ink focus-visible:underline"
+              className="py-1 pointer-coarse:py-2 text-xs text-ink-mute outline-none hover:text-ink focus-visible:underline"
             >
               {cancelLabel}
             </button>
@@ -117,7 +117,7 @@ function DialogView({ opts, onClose }: { opts: DialogOptions; onClose: (v: strin
               type="button"
               onClick={() => onClose(a.value)}
               ref={!cancelLabel && i === actions.length - 1 ? primaryRef : undefined}
-              className={`py-1 text-xs outline-none underline-offset-4 hover:underline focus-visible:underline ${
+              className={`py-1 pointer-coarse:py-2 text-xs outline-none underline-offset-4 hover:underline focus-visible:underline ${
                 a.danger ? 'font-medium text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >

@@ -46,7 +46,7 @@ export default function ListView({ tasks, allTasks, onCreate, onChange, onDelete
 
   return (
     <section className="mx-auto max-w-2xl">
-      <header className="mb-8 flex items-center justify-between">
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-light text-ink">これからの予定</h1>
         {!adding && (
           <button
